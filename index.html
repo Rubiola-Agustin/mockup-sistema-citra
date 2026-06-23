@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CITRA · Sistema de Gestión (Mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#2456A6;          /* CITRA primary */
+    --azul-700:#1C4585;
+    --azul-deep:#13315F;
+    --tint:#E8F0FB;
+    --tint-2:#F2F7FD;
+    --bg:#F4F7FB;
+    --surface:#FFFFFF;
+    --text:#10203A;
+    --muted:#647488;
+    --muted-2:#8A98AB;
+    --line:#E4EAF2;
+    --line-2:#EEF2F8;
+    --verde:#15976A;  --verde-bg:#E4F4ED;
+    --ambar:#C98817;  --ambar-bg:#FBF1DC;
+    --coral:#D9544B;  --coral-bg:#FBE7E5;
+    --violeta:#6B4FA0; --violeta-bg:#EFE7FB;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,32,58,.04), 0 8px 24px rgba(16,32,58,.06);
+    --shadow-sm:0 1px 2px rgba(16,32,58,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg); color:var(--text);
+    -webkit-font-smoothing:antialiased; font-size:14px;
+  }
+  h1,h2,h3,h4,.font-d{font-family:'Plus Jakarta Sans',sans-serif}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#cdd8e6;border-radius:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- App shell ---------- */
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+
+  /* Sidebar */
+  .side{
+    background:var(--azul-deep); color:#cdd9ee;
+    display:flex;flex-direction:column;padding:18px 14px;gap:4px;
+    position:sticky;top:0;height:100vh;
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:8px 8px 18px}
+  .brand .mark{
+    width:40px;height:40px;border-radius:11px;background:#fff;
+    display:grid;place-items:center;flex-shrink:0;
+  }
+  .brand .name{font-family:'Plus Jakarta Sans';font-weight:800;color:#fff;font-size:19px;letter-spacing:.5px}
+  .brand .sub{font-size:10.5px;color:#8fa6cb;letter-spacing:.3px;margin-top:1px}
+  .nav-label{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;color:#6f87ad;padding:14px 10px 6px;font-weight:600}
+  .nav-item{
+    display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;
+    color:#c2d2ea;font-weight:500;font-size:13.5px;width:100%;text-align:left;transition:.15s;
+  }
+  .nav-item svg{width:19px;height:19px;flex-shrink:0;stroke:#9fb4d6;transition:.15s}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item:hover svg{stroke:#fff}
+  .nav-item.active{background:var(--azul);color:#fff;box-shadow:0 4px 14px rgba(36,86,166,.4)}
+  .nav-item.active svg{stroke:#fff}
+  .side-foot{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .side-user{display:flex;align-items:center;gap:10px;padding:8px 8px}
+  .side-user .av{width:34px;height:34px;border-radius:50%;background:#3d6bc0;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;font-family:'Plus Jakarta Sans'}
+  .side-user .nm{font-size:12.5px;color:#fff;font-weight:600}
+  .side-user .rl{font-size:11px;color:#8fa6cb}
+
+  /* Main */
+  .main{display:flex;flex-direction:column;min-width:0}
+  .topbar{
+    height:64px;background:var(--surface);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:16px;padding:0 26px;position:sticky;top:0;z-index:5;
+  }
+  .topbar h1{font-size:17px;font-weight:700}
+  .topbar .crumb{color:var(--muted-2);font-size:12.5px;font-weight:500}
+  .search{
+    margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--bg);
+    border:1px solid var(--line);border-radius:11px;padding:9px 13px;width:280px;color:var(--muted);
+  }
+  .search input{border:none;background:none;outline:none;font-family:inherit;font-size:13px;color:var(--text);width:100%}
+  .icon-btn{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);background:var(--surface)}
+  .icon-btn:hover{background:var(--tint);color:var(--azul)}
+
+  .content{padding:24px 26px 60px;overflow-y:auto}
+  .screen{display:none;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* cards & generic */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+  .pad{padding:18px}
+  .row{display:flex;align-items:center}
+  .between{justify-content:space-between}
+  .muted{color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .pill .dot{width:7px;height:7px;border-radius:50%}
+  .p-verde{background:var(--verde-bg);color:var(--verde)}
+  .p-ambar{background:var(--ambar-bg);color:var(--ambar)}
+  .p-coral{background:var(--coral-bg);color:var(--coral)}
+  .p-azul{background:var(--tint);color:var(--azul-700)}
+  .p-gris{background:#EFF2F6;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:11px;font-weight:600;font-size:13px}
+  .btn-primary{background:var(--azul);color:#fff}
+  .btn-primary:hover{background:var(--azul-700)}
+  .btn-ghost{background:var(--tint-2);color:var(--azul-700);border:1px solid var(--line)}
+  .btn-ghost:hover{background:var(--tint)}
+  .sec-title{font-size:15px;font-weight:700;font-family:'Plus Jakarta Sans'}
+
+  /* ---------- Inicio ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+  .kpi{padding:18px}
+  .kpi .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .kpi .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+  .kpi .val{font-family:'Plus Jakarta Sans';font-weight:800;font-size:27px;letter-spacing:-.5px}
+  .kpi .lbl{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .kpi .trend{font-size:11.5px;font-weight:600}
+  .grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+  .mini-turno{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line-2)}
+  .mini-turno:last-child{border-bottom:none}
+  .mt-time{font-family:'Plus Jakarta Sans';font-weight:700;font-size:13px;width:48px;color:var(--azul-700)}
+  .mt-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;font-family:'Plus Jakarta Sans';flex-shrink:0}
+  .mt-name{font-weight:600;font-size:13.5px}
+  .mt-sub{font-size:11.5px;color:var(--muted)}
+  .prof-line{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line-2)}
+  .prof-line:last-child{border-bottom:none}
+  .prog{flex:1;height:7px;border-radius:6px;background:#EEF2F8;overflow:hidden}
+  .prog span{display:block;height:100%;border-radius:6px;background:var(--azul)}
+
+  /* ---------- Agenda ---------- */
+  .agenda-head{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .date-nav{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:4px}
+  .date-nav button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+  .date-nav button:hover{background:var(--tint);color:var(--azul)}
+  .date-nav .today{padding:0 14px;font-weight:700;font-size:13.5px;font-family:'Plus Jakarta Sans'}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px}
+  .seg button{padding:7px 14px;border-radius:8px;font-weight:600;font-size:12.5px;color:var(--muted)}
+  .seg button.on{background:var(--azul);color:#fff}
+  .legend{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);font-weight:500}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  .agenda-grid{display:grid;grid-template-columns:64px repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .col-h{padding:14px 12px;border-bottom:1px solid var(--line);border-left:1px solid var(--line-2);text-align:center}
+  .col-h:first-child{border-left:none}
+  .col-h .ph-av{width:30px;height:30px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;font-family:'Plus Jakarta Sans'}
+  .col-h .ph-nm{font-weight:700;font-size:12.5px;font-family:'Plus Jakarta Sans'}
+  .col-h .ph-sp{font-size:10.5px;color:var(--muted);margin-top:1px}
+  .t-row{display:contents}
+  .t-time{padding:10px 8px;font-size:11px;color:var(--muted-2);text-align:right;border-top:1px solid var(--line-2);font-weight:600}
+  .t-cell{border-top:1px solid var(--line-2);border-left:1px solid var(--line-2);padding:5px;min-height:54px}
+  .appt{border-radius:9px;padding:7px 9px;font-size:11.5px;cursor:pointer;border-left:3px solid;transition:.12s;height:100%}
+  .appt:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,32,58,.1)}
+  .appt .pn{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .appt .pp{font-size:10.5px;opacity:.85;margin-top:1px}
+  .a-conf{background:var(--verde-bg);border-color:var(--verde);color:#0c5d41}
+  .a-pend{background:var(--ambar-bg);border-color:var(--ambar);color:#7a5408}
+  .a-aten{background:var(--tint);border-color:var(--azul);color:var(--azul-deep)}
+  .a-canc{background:var(--coral-bg);border-color:var(--coral);color:#8a2f28;opacity:.7;text-decoration:line-through}
+  .a-empty{height:100%;border-radius:9px;border:1.5px dashed transparent}
+  .t-cell:hover .a-empty{border-color:var(--line);background:var(--tint-2)}
+
+  /* ---------- Tables ---------- */
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted-2);font-weight:600;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .tbl td{padding:13px 16px;border-bottom:1px solid var(--line-2);font-size:13px;vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tbody tr{cursor:pointer;transition:.12s}
+  .tbl tbody tr:hover{background:var(--tint-2)}
+  .pac{display:flex;align-items:center;gap:11px}
+  .pac .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;font-family:'Plus Jakarta Sans';flex-shrink:0}
+  .pac .nm{font-weight:600}
+  .pac .id{font-size:11.5px;color:var(--muted)}
+  .filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .chip{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+  .chip.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+
+  /* ---------- HC ---------- */
+  .hc-head{display:flex;align-items:center;gap:18px;padding:20px;margin-bottom:18px}
+  .hc-head .av{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;font-family:'Plus Jakarta Sans'}
+  .hc-meta{display:flex;gap:26px;margin-top:8px;flex-wrap:wrap}
+  .hc-meta div .k{font-size:11px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.4px}
+  .hc-meta div .v{font-weight:600;font-size:13.5px;margin-top:1px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .tabs button{padding:11px 16px;font-weight:600;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:var(--azul);border-color:var(--azul)}
+  .evo{position:relative;padding-left:30px}
+  .evo::before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .evo-item{position:relative;margin-bottom:18px}
+  .evo-item::before{content:'';position:absolute;left:-29px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--azul)}
+  .evo-item.lav::before{border-color:var(--violeta)}
+  .evo-date{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+  .evo-card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:14px}
+  .evo-by{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .evo-by .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:11px;font-family:'Plus Jakarta Sans'}
+  .estudios{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .estudio{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--surface)}
+  .estudio .img{height:120px;background:linear-gradient(135deg,#16335F,#2456A6);display:grid;place-items:center;color:rgba(255,255,255,.5)}
+  .estudio .ft{padding:11px 13px}
+  .estudio .ft .t{font-weight:600;font-size:13px}
+  .estudio .ft .d{font-size:11.5px;color:var(--muted);margin-top:1px}
+
+  /* ---------- Facturación ---------- */
+  .fact-top{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+  .ft-card{padding:16px}
+  .ft-card .lbl{font-size:12px;color:var(--muted)}
+  .ft-card .val{font-family:'Plus Jakarta Sans';font-weight:800;font-size:23px;margin-top:6px;letter-spacing:-.5px}
+  .liq{display:grid;grid-template-columns:1fr 320px;gap:16px}
+  .os-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .os-row:last-child{border-bottom:none}
+  .os-logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;font-family:'Plus Jakarta Sans';color:#fff;flex-shrink:0}
+  .num{font-variant-numeric:tabular-nums;font-weight:600}
+  .right{text-align:right}
+
+  .note{background:var(--tint-2);border:1px dashed var(--azul);color:var(--azul-700);border-radius:12px;padding:13px 15px;font-size:12.5px;display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+
+  /* responsive */
+  .menu-btn{display:none}
+  @media(max-width:1100px){
+    .kpis,.fact-top{grid-template-columns:repeat(2,1fr)}
+    .grid-2,.liq{grid-template-columns:1fr}
+    .estudios{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;z-index:40;width:240px;transform:translateX(-100%);transition:.25s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    .side.open{transform:none}
+    .menu-btn{display:grid}
+    .search{display:none}
+    .agenda-grid{min-width:680px}
+    .agenda-wrap{overflow-x:auto}
+    .legend{width:100%;margin-left:0}
+  }
+  @media(max-width:560px){
+    .kpis,.fact-top{grid-template-columns:1fr 1fr}
+    .estudios{grid-template-columns:1fr}
+    .content{padding:16px}
+  }
+  .overlay{display:none;position:fixed;inset:0;background:rgba(16,32,58,.4);z-index:30}
+  .overlay.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="mark">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M12 21v-6" stroke="#2456A6" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 15c-3.2 0-5-2-5-4.5C7 8 9 6.5 12 3c3 3.5 5 5 5 7.5 0 2.5-1.8 4.5-5 4.5Z" stroke="#2456A6" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="8.5" cy="9.5" r="1.3" fill="#7FD9A8"/><circle cx="15.5" cy="9.5" r="1.3" fill="#7FD9A8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="name">CITRA</div>
+        <div class="sub">Gestión clínica</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Operación</div>
+    <button class="nav-item active" data-screen="inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+      Inicio
+    </button>
+    <button class="nav-item" data-screen="agenda">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+      Agenda · Turnero
+    </button>
+    <button class="nav-item" data-screen="pacientes">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.4-3.2 2.8-5 5.5-5s5.1 1.8 5.5 5M16 4.5a3 3 0 0 1 0 6M18 20c-.2-1.8-1-3.2-2.2-4"/></svg>
+      Pacientes
+    </button>
+
+    <div class="nav-label">Clínico</div>
+    <button class="nav-item" data-screen="hc">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M13 3v6h6M12 12v5M9.5 14.5h5"/></svg>
+      Historia Clínica
+    </button>
+
+    <div class="nav-label">Administración</div>
+    <button class="nav-item" data-screen="facturacion">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-2 2V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6"/></svg>
+      Facturación · Pagos
+    </button>
+    <button class="nav-item" data-screen="inicio">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13a9 9 0 0 1 18 0M12 4V2M5 5 4 4M19 5l1-1M3 13h2M19 13h2M12 13l4-3"/></svg>
+      Reportes
+    </button>
+
+    <div class="side-foot">
+      <div class="side-user">
+        <div class="av">RC</div>
+        <div>
+          <div class="nm">Recepción</div>
+          <div class="rl">Centro CITRA Arroyito</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <div class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <h1 id="pageTitle">Inicio</h1>
+        <div class="crumb" id="pageCrumb">Lunes 22 de junio · vista general del día</div>
+      </div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        <input placeholder="Buscar paciente, DNI, turno…">
+      </div>
+      <button class="icon-btn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+      <button class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Nuevo turno
+      </button>
+    </div>
+
+    <div class="content">
+
+      <!-- ====== INICIO ====== -->
+      <section class="screen active" id="inicio">
+        <div class="kpis">
+          <div class="card kpi">
+            <div class="top">
+              <div class="ic" style="background:var(--tint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2456A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+              <span class="trend" style="color:var(--verde)">▲ 12%</span>
+            </div>
+            <div class="val">38</div>
+            <div class="lbl">Turnos hoy</div>
+          </div>
+          <div class="card kpi">
+            <div class="top">
+              <div class="ic" style="background:var(--verde-bg)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15976A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+              <span class="trend muted">de 38</span>
+            </div>
+            <div class="val">22</div>
+            <div class="lbl">Pacientes atendidos</div>
+          </div>
+          <div class="card kpi">
+            <div class="top">
+              <div class="ic" style="background:var(--ambar-bg)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C98817" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <span class="trend" style="color:var(--ambar)">a confirmar</span>
+            </div>
+            <div class="val">6</div>
+            <div class="lbl">Turnos pendientes</div>
+          </div>
+          <div class="card kpi">
+            <div class="top">
+              <div class="ic" style="background:var(--tint)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2456A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+              <span class="trend" style="color:var(--verde)">▲ 8%</span>
+            </div>
+            <div class="val">$ 486.500</div>
+            <div class="lbl">Ingresos del día</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card pad">
+            <div class="row between" style="margin-bottom:6px">
+              <div class="sec-title">Próximos turnos</div>
+              <button class="btn btn-ghost" style="padding:7px 12px" onclick="go('agenda')">Ver agenda</button>
+            </div>
+            <div class="mini-turno">
+              <div class="mt-time">10:30</div>
+              <div class="mt-av" style="background:#2456A6">MR</div>
+              <div style="flex:1"><div class="mt-name">Martín Rivero</div><div class="mt-sub">Kinesiología · Lic. Baravalle</div></div>
+              <span class="pill p-verde"><span class="dot" style="background:var(--verde)"></span>Confirmado</span>
+            </div>
+            <div class="mini-turno">
+              <div class="mt-time">10:45</div>
+              <div class="mt-av" style="background:#15976A">LP</div>
+              <div style="flex:1"><div class="mt-name">Lucía Peralta</div><div class="mt-sub">Traumatología · Dr. Schiavoni</div></div>
+              <span class="pill p-ambar"><span class="dot" style="background:var(--ambar)"></span>Sin confirmar</span>
+            </div>
+            <div class="mini-turno">
+              <div class="mt-time">11:00</div>
+              <div class="mt-av" style="background:#6B4FA0">CG</div>
+              <div style="flex:1"><div class="mt-name">Carlos Gómez</div><div class="mt-sub">Rehab. piso pélvico · Lic. Baravalle</div></div>
+              <span class="pill p-verde"><span class="dot" style="background:var(--verde)"></span>Confirmado</span>
+            </div>
+            <div class="mini-turno">
+              <div class="mt-time">11:15</div>
+              <div class="mt-av" style="background:#C98817">SM</div>
+              <div style="flex:1"><div class="mt-name">Sofía Maldonado</div><div class="mt-sub">Traumatología · Dr. Schiavoni</div></div>
+              <span class="pill p-azul"><span class="dot" style="background:var(--azul)"></span>En sala</span>
+            </div>
+          </div>
+
+          <div class="card pad">
+            <div class="sec-title" style="margin-bottom:12px">Ocupación por profesional</div>
+            <div class="prof-line">
+              <div class="mt-av" style="background:#2456A6;width:32px;height:32px">FS</div>
+              <div style="width:110px"><div class="mt-name" style="font-size:12.5px">Dr. Schiavoni</div><div class="mt-sub">Traumatología</div></div>
+              <div class="prog"><span style="width:85%"></span></div>
+              <div class="num" style="font-size:12px;width:40px;text-align:right">17/20</div>
+            </div>
+            <div class="prof-line">
+              <div class="mt-av" style="background:#15976A;width:32px;height:32px">MB</div>
+              <div style="width:110px"><div class="mt-name" style="font-size:12.5px">Lic. Baravalle</div><div class="mt-sub">Kinesiología</div></div>
+              <div class="prog"><span style="width:70%;background:#15976A"></span></div>
+              <div class="num" style="font-size:12px;width:40px;text-align:right">14/20</div>
+            </div>
+            <div class="prof-line">
+              <div class="mt-av" style="background:#6B4FA0;width:32px;height:32px">JA</div>
+              <div style="width:110px"><div class="mt-name" style="font-size:12.5px">Lic. Andrada</div><div class="mt-sub">Piso pélvico</div></div>
+              <div class="prog"><span style="width:55%;background:#6B4FA0"></span></div>
+              <div class="num" style="font-size:12px;width:40px;text-align:right">9/16</div>
+            </div>
+            <div class="prof-line">
+              <div class="mt-av" style="background:#C98817;width:32px;height:32px">RV</div>
+              <div style="width:110px"><div class="mt-name" style="font-size:12.5px">Dra. Vega</div><div class="mt-sub">ATM</div></div>
+              <div class="prog"><span style="width:40%;background:#C98817"></span></div>
+              <div class="num" style="font-size:12px;width:40px;text-align:right">6/14</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====== AGENDA ====== -->
+      <section class="screen" id="agenda">
+        <div class="agenda-head">
+          <div class="date-nav">
+            <button>‹</button>
+            <span class="today">Lun 22 jun</span>
+            <button>›</button>
+          </div>
+          <div class="seg">
+            <button>Día</button>
+            <button class="on">Profesionales</button>
+            <button>Semana</button>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--verde)"></i>Confirmado</span>
+            <span><i style="background:var(--ambar)"></i>Sin confirmar</span>
+            <span><i style="background:var(--azul)"></i>Atendido</span>
+            <span><i style="background:var(--coral)"></i>Cancelado</span>
+          </div>
+        </div>
+
+        <div class="agenda-wrap">
+        <div class="agenda-grid">
+          <div class="col-h"></div>
+          <div class="col-h"><div class="ph-av" style="background:#2456A6">FS</div><div class="ph-nm">Dr. Schiavoni</div><div class="ph-sp">Traumatología</div></div>
+          <div class="col-h"><div class="ph-av" style="background:#15976A">MB</div><div class="ph-nm">Lic. Baravalle</div><div class="ph-sp">Kinesiología</div></div>
+          <div class="col-h"><div class="ph-av" style="background:#6B4FA0">JA</div><div class="ph-nm">Lic. Andrada</div><div class="ph-sp">Piso pélvico</div></div>
+          <div class="col-h"><div class="ph-av" style="background:#C98817">RV</div><div class="ph-nm">Dra. Vega</div><div class="ph-sp">ATM</div></div>
+
+          <!-- 09:00 -->
+          <div class="t-time">09:00</div>
+          <div class="t-cell"><div class="appt a-aten"><div class="pn">Sofía Maldonado</div><div class="pp">Consulta · APROSS</div></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Pedro Lucero</div><div class="pp">Sesión 4/10 · OSDE</div></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Ana Rébori</div><div class="pp">Eval. ATM · Particular</div></div></div>
+
+          <!-- 09:30 -->
+          <div class="t-time">09:30</div>
+          <div class="t-cell"><div class="appt a-aten"><div class="pn">Juan Pérez</div><div class="pp">Control · APROSS</div></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Marta Díaz</div><div class="pp">Sesión 2/8 · Swiss M.</div></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Elena Ruiz</div><div class="pp">Sesión 6/12 · APROSS</div></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+
+          <!-- 10:00 -->
+          <div class="t-time">10:00</div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Lucía Peralta</div><div class="pp">Consulta · OSDE</div></div></div>
+          <div class="t-cell"><div class="appt a-pend"><div class="pn">Diego Sosa</div><div class="pp">Sesión 1/10 · PAMI</div></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+          <div class="t-cell"><div class="appt a-canc"><div class="pn">Raúl Vega</div><div class="pp">Cancelado</div></div></div>
+
+          <!-- 10:30 -->
+          <div class="t-time">10:30</div>
+          <div class="t-cell"><div class="appt a-pend"><div class="pn">Sofía Maldonado</div><div class="pp">Control · APROSS</div></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Martín Rivero</div><div class="pp">Sesión 3/10 · OSDE</div></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Carlos Gómez</div><div class="pp">Sesión 5/12 · Particular</div></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+
+          <!-- 11:00 -->
+          <div class="t-time">11:00</div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Valeria Cruz</div><div class="pp">Sesión 8/10 · Swiss M.</div></div></div>
+          <div class="t-cell"><div class="appt a-pend"><div class="pn">Nora Quinteros</div><div class="pp">Sesión 2/12 · APROSS</div></div></div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Hugo Ledesma</div><div class="pp">Control · OSDE</div></div></div>
+
+          <!-- 11:30 -->
+          <div class="t-time">11:30</div>
+          <div class="t-cell"><div class="appt a-conf"><div class="pn">Esteban Roldán</div><div class="pp">Post-quirúrgico · APROSS</div></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+          <div class="t-cell"><div class="a-empty"></div></div>
+        </div>
+        </div>
+        <div class="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1" stroke-linecap="round"/></svg>
+          Al tocar un turno se abre el detalle: datos del paciente, obra social, práctica, acceso directo a la historia clínica y registro del cobro.
+        </div>
+      </section>
+
+      <!-- ====== PACIENTES ====== -->
+      <section class="screen" id="pacientes">
+        <div class="filters">
+          <button class="chip on">Todos · 1.284</button>
+          <button class="chip">APROSS</button>
+          <button class="chip">OSDE</button>
+          <button class="chip">Swiss Medical</button>
+          <button class="chip">PAMI</button>
+          <button class="chip">Particular</button>
+          <button class="btn btn-ghost" style="margin-left:auto">＋ Nuevo paciente</button>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <table class="tbl">
+            <thead><tr><th>Paciente</th><th>DNI</th><th>Obra social</th><th>N° afiliado</th><th>Último turno</th><th>Profesional</th></tr></thead>
+            <tbody>
+              <tr onclick="go('hc')">
+                <td><div class="pac"><div class="av" style="background:#2456A6">SM</div><div><div class="nm">Sofía Maldonado</div><div class="id">F · 34 años</div></div></div></td>
+                <td class="num">32.118.450</td>
+                <td><span class="pill p-azul">APROSS · Plan 20</span></td>
+                <td class="num muted">004512887</td>
+                <td>Hoy · 09:00</td>
+                <td>Dr. Schiavoni</td>
+              </tr>
+              <tr onclick="go('hc')">
+                <td><div class="pac"><div class="av" style="background:#15976A">MR</div><div><div class="nm">Martín Rivero</div><div class="id">M · 41 años</div></div></div></td>
+                <td class="num">28.904.117</td>
+                <td><span class="pill p-azul">OSDE · 310</span></td>
+                <td class="num muted">61-2298017</td>
+                <td>Hoy · 10:30</td>
+                <td>Lic. Baravalle</td>
+              </tr>
+              <tr onclick="go('hc')">
+                <td><div class="pac"><div class="av" style="background:#6B4FA0">CG</div><div><div class="nm">Carlos Gómez</div><div class="id">M · 58 años</div></div></div></td>
+                <td class="num">14.776.203</td>
+                <td><span class="pill p-gris">Particular</span></td>
+                <td class="num muted">—</td>
+                <td>Hoy · 10:30</td>
+                <td>Lic. Andrada</td>
+              </tr>
+              <tr onclick="go('hc')">
+                <td><div class="pac"><div class="av" style="background:#C98817">LP</div><div><div class="nm">Lucía Peralta</div><div class="id">F · 29 años</div></div></div></td>
+                <td class="num">35.661.902</td>
+                <td><span class="pill p-azul">OSDE · 210</span></td>
+                <td class="num muted">61-7741203</td>
+                <td>Hoy · 10:00</td>
+                <td>Dr. Schiavoni</td>
+              </tr>
+              <tr onclick="go('hc')">
+                <td><div class="pac"><div class="av" style="background:#2456A6">ER</div><div><div class="nm">Elena Ruiz</div><div class="id">F · 47 años</div></div></div></td>
+                <td class="num">22.450.881</td>
+                <td><span class="pill p-azul">APROSS · Plan 10</span></td>
+                <td class="num muted">004119076</td>
+                <td>Hoy · 09:30</td>
+                <td>Lic. Andrada</td>
+              </tr>
+              <tr onclick="go('hc')">
+                <td><div class="pac"><div class="av" style="background:#15976A">DS</div><div><div class="nm">Diego Sosa</div><div class="id">M · 67 años</div></div></div></td>
+                <td class="num">11.203.554</td>
+                <td><span class="pill p-azul">PAMI</span></td>
+                <td class="num muted">15011203554/00</td>
+                <td>Hoy · 10:00</td>
+                <td>Lic. Baravalle</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1" stroke-linecap="round"/></svg>
+          Tocá cualquier fila para abrir la historia clínica del paciente.
+        </div>
+      </section>
+
+      <!-- ====== HISTORIA CLÍNICA ====== -->
+      <section class="screen" id="hc">
+        <button class="btn btn-ghost" style="margin-bottom:14px" onclick="go('pacientes')">‹ Volver a pacientes</button>
+        <div class="card hc-head">
+          <div class="av" style="background:#2456A6">SM</div>
+          <div style="flex:1">
+            <div class="row between">
+              <div>
+                <h2 style="font-size:20px">Sofía Maldonado</h2>
+                <div class="muted" style="font-size:13px;margin-top:2px">DNI 32.118.450 · 34 años · Femenino</div>
+              </div>
+              <div class="row" style="gap:8px">
+                <button class="btn btn-ghost">＋ Nueva evolución</button>
+                <button class="btn btn-primary">Nuevo turno</button>
+              </div>
+            </div>
+            <div class="hc-meta">
+              <div><div class="k">Obra social</div><div class="v">APROSS · Plan 20</div></div>
+              <div><div class="k">N° afiliado</div><div class="v">004512887</div></div>
+              <div><div class="k">Diagnóstico activo</div><div class="v">Lumbalgia mecánica</div></div>
+              <div><div class="k">Profesional</div><div class="v">Dr. Schiavoni</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="on" data-tab="evo">Evolución</button>
+          <button data-tab="est">Estudios</button>
+          <button data-tab="dx">Diagnósticos</button>
+          <button data-tab="tx">Tratamiento</button>
+        </div>
+
+        <div class="tab-pane" id="tab-evo">
+          <div class="evo">
+            <div class="evo-item">
+              <div class="evo-date">Hoy · 09:00 hs</div>
+              <div class="evo-card">
+                <div class="evo-by"><div class="av" style="background:#2456A6">FS</div><div><div style="font-weight:600;font-size:13px">Dr. Schiavoni</div><div class="muted" style="font-size:11.5px">Traumatología · Control</div></div></div>
+                <p style="font-size:13.5px;line-height:1.55">Paciente refiere mejoría del dolor lumbar (EVA 3/10, previo 7/10). Continúa con buena respuesta al plan kinésico. Se mantiene tratamiento conservador. Próximo control en 3 semanas.</p>
+              </div>
+            </div>
+            <div class="evo-item lav">
+              <div class="evo-date">Hace 4 días · 11:30 hs</div>
+              <div class="evo-card" style="background:var(--violeta-bg);border-color:#d9c9f0">
+                <div class="evo-by"><div class="av" style="background:#6B4FA0">IA</div><div><div style="font-weight:600;font-size:13px">Resumen generado por IA</div><div style="font-size:11.5px;color:#6B4FA0">A partir de las últimas 5 evoluciones</div></div></div>
+                <p style="font-size:13.5px;line-height:1.55;color:#4a3670">Evolución favorable en 6 semanas. Dolor lumbar descendió de 7 a 3 (EVA). Adherencia alta al plan kinésico (10 sesiones). Sin signos de alarma neurológica.</p>
+              </div>
+            </div>
+            <div class="evo-item">
+              <div class="evo-date">Hace 7 días · 10:30 hs</div>
+              <div class="evo-card">
+                <div class="evo-by"><div class="av" style="background:#15976A">MB</div><div><div style="font-weight:600;font-size:13px">Lic. Baravalle</div><div class="muted" style="font-size:11.5px">Kinesiología · Sesión 8/10</div></div></div>
+                <p style="font-size:13.5px;line-height:1.55">Se trabaja fortalecimiento de core y movilidad lumbopélvica. Buena tolerancia. Se agregan ejercicios domiciliarios.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-est" style="display:none">
+          <div class="estudios">
+            <div class="estudio"><div class="img"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 3v18M16 3v18M3 9h18M3 15h18"/></svg></div><div class="ft"><div class="t">Rx columna lumbar</div><div class="d">Frente y perfil · 15/05</div></div></div>
+            <div class="estudio"><div class="img"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg></div><div class="ft"><div class="t">RMN lumbar</div><div class="d">Informe + imágenes · 02/05</div></div></div>
+            <div class="estudio"><div class="img"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/></svg></div><div class="ft"><div class="t">Orden médica</div><div class="d">Kinesiología · 28/04</div></div></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-dx" style="display:none">
+          <div class="card pad"><p class="muted">Diagnósticos: <strong style="color:var(--text)">M54.5 — Lumbalgia mecánica</strong> (activo) · M51 — Discopatía L4-L5 (en seguimiento).</p></div>
+        </div>
+        <div class="tab-pane" id="tab-tx" style="display:none">
+          <div class="card pad"><p class="muted">Plan: <strong style="color:var(--text)">10 sesiones de kinesiología</strong> (8 realizadas) + AINEs a demanda + ejercicios domiciliarios. Control traumatológico en 3 semanas.</p></div>
+        </div>
+      </section>
+
+      <!-- ====== FACTURACIÓN ====== -->
+      <section class="screen" id="facturacion">
+        <div class="filters">
+          <button class="chip on">Junio 2026</button>
+          <button class="chip">Por profesional</button>
+          <button class="chip">Por obra social</button>
+          <button class="btn btn-ghost" style="margin-left:auto">Exportar liquidación</button>
+        </div>
+
+        <div class="fact-top">
+          <div class="card ft-card"><div class="lbl">Facturado en el mes</div><div class="val">$ 8.940.300</div><span class="pill p-verde" style="margin-top:8px">▲ 14% vs. mayo</span></div>
+          <div class="card ft-card"><div class="lbl">Cobrado a obras sociales</div><div class="val">$ 6.215.800</div><span class="pill p-ambar" style="margin-top:8px">$ 2.1M a presentar</span></div>
+          <div class="card ft-card"><div class="lbl">Cobrado a particulares</div><div class="val">$ 2.724.500</div><span class="pill p-verde" style="margin-top:8px">100% cobrado</span></div>
+          <div class="card ft-card"><div class="lbl">A liquidar a profesionales</div><div class="val">$ 5.364.180</div><span class="pill p-azul" style="margin-top:8px">60% honorarios</span></div>
+        </div>
+
+        <div class="liq">
+          <div class="card" style="overflow:hidden">
+            <div class="pad" style="border-bottom:1px solid var(--line)"><div class="sec-title">Detalle de prácticas — Dr. Schiavoni</div><div class="muted" style="font-size:12.5px;margin-top:2px">Traumatología · junio 2026</div></div>
+            <table class="tbl">
+              <thead><tr><th>Paciente</th><th>Práctica</th><th>Cobertura</th><th class="right">Valor</th><th class="right">Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Sofía Maldonado</td><td>Consulta</td><td><span class="pill p-azul">APROSS</span></td><td class="right num">$ 18.500</td><td class="right"><span class="pill p-ambar">A presentar</span></td></tr>
+                <tr><td>Carlos Gómez</td><td>Infiltración</td><td><span class="pill p-gris">Particular</span></td><td class="right num">$ 42.000</td><td class="right"><span class="pill p-verde">Cobrado</span></td></tr>
+                <tr><td>Lucía Peralta</td><td>Consulta</td><td><span class="pill p-azul">OSDE</span></td><td class="right num">$ 22.000</td><td class="right"><span class="pill p-ambar">A presentar</span></td></tr>
+                <tr><td>Esteban Roldán</td><td>Control post-qx</td><td><span class="pill p-azul">APROSS</span></td><td class="right num">$ 15.000</td><td class="right"><span class="pill p-verde">Cobrado</span></td></tr>
+                <tr><td>Juan Pérez</td><td>Consulta + bono</td><td><span class="pill p-azul">APROSS</span></td><td class="right num">$ 18.500</td><td class="right"><span class="pill p-verde">Cobrado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card pad">
+              <div class="sec-title" style="margin-bottom:6px">Liquidación del profesional</div>
+              <div class="muted" style="font-size:12px;margin-bottom:14px">Dr. Schiavoni · junio</div>
+              <div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line-2)"><span class="muted">Total facturado</span><span class="num">$ 1.842.000</span></div>
+              <div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line-2)"><span class="muted">Particulares</span><span class="num">$ 624.000</span></div>
+              <div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line-2)"><span class="muted">Obras sociales</span><span class="num">$ 1.218.000</span></div>
+              <div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line-2)"><span class="muted">Honorarios (60%)</span><span class="num" style="color:var(--azul)">$ 1.105.200</span></div>
+              <div class="row between" style="padding:12px 0 2px"><span style="font-weight:700">A liquidar</span><span class="num" style="font-size:18px;font-weight:800;color:var(--verde);font-family:'Plus Jakarta Sans'">$ 1.105.200</span></div>
+            </div>
+
+            <div class="card pad">
+              <div class="sec-title" style="margin-bottom:12px">Por obra social</div>
+              <div class="os-row"><div class="os-logo" style="background:#2456A6">AP</div><div style="flex:1"><div style="font-weight:600;font-size:13px">APROSS</div><div class="muted" style="font-size:11.5px">142 prácticas</div></div><div class="num">$ 2.840.500</div></div>
+              <div class="os-row"><div class="os-logo" style="background:#15976A">OS</div><div style="flex:1"><div style="font-weight:600;font-size:13px">OSDE</div><div class="muted" style="font-size:11.5px">98 prácticas</div></div><div class="num">$ 2.115.300</div></div>
+              <div class="os-row"><div class="os-logo" style="background:#6B4FA0">SM</div><div style="flex:1"><div style="font-weight:600;font-size:13px">Swiss Medical</div><div class="muted" style="font-size:11.5px">54 prácticas</div></div><div class="num">$ 860.000</div></div>
+              <div class="os-row"><div class="os-logo" style="background:#C98817">PA</div><div style="flex:1"><div style="font-weight:600;font-size:13px">PAMI</div><div class="muted" style="font-size:11.5px">41 prácticas</div></div><div class="num">$ 400.000</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const titles = {
+    inicio:['Inicio','Lunes 22 de junio · vista general del día'],
+    agenda:['Agenda · Turnero','Turnos del día por profesional'],
+    pacientes:['Pacientes','1.284 pacientes registrados'],
+    hc:['Historia Clínica','Ficha del paciente'],
+    facturacion:['Facturación · Pagos','Liquidaciones y obras sociales · junio 2026']
+  };
+  function go(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    const nav=document.querySelector('.nav-item[data-screen="'+id+'"]');
+    if(nav) nav.classList.add('active');
+    document.getElementById('pageTitle').textContent=titles[id][0];
+    document.getElementById('pageCrumb').textContent=titles[id][1];
+    closeMenu();
+    document.querySelector('.content').scrollTo(0,0);
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    n.addEventListener('click',()=>{const s=n.dataset.screen; if(s) go(s);});
+  });
+  // tabs HC
+  document.querySelectorAll('.tabs button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      document.querySelectorAll('.tab-pane').forEach(p=>p.style.display='none');
+      document.getElementById('tab-'+b.dataset.tab).style.display='block';
+    });
+  });
+  // segmented + chips visual toggle
+  document.querySelectorAll('.seg').forEach(seg=>{
+    seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    }));
+  });
+  document.querySelectorAll('.filters').forEach(f=>{
+    f.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+      f.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); c.classList.add('on');
+    }));
+  });
+  // mobile menu
+  const side=document.getElementById('side'), ov=document.getElementById('overlay');
+  function closeMenu(){side.classList.remove('open');ov.classList.remove('show')}
+  document.getElementById('menuBtn').addEventListener('click',()=>{side.classList.toggle('open');ov.classList.toggle('show')});
+  ov.addEventListener('click',closeMenu);
+</script>
+</body>
+</html>
